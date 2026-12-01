@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Verifikasi keamanan BeHealthy</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 18px 8px;
+        background: #fff;
+        color: #26342e;
+        font: 14px Arial, sans-serif;
+        text-align: center;
+      }
+
+      #status {
+        min-height: 20px;
+        margin: 4px 0 12px;
+      }
+    </style>
+    <script>
+      async function loadCaptcha() {
+        const status = document.querySelector('#status');
+        try {
+          const response = await fetch('/api/captcha/config');
+          const config = await response.json();
+          if (!response.ok || !config.enabled || !config.siteKey) {
+            throw new Error(config.error || 'CAPTCHA belum dikonfigurasi.');
+          }
+
+          window.turnstileReady = () => {
+            window.turnstileWidget = window.turnstile.render('#captcha', {
+              sitekey: config.siteKey,
+              action: 'login',
+              callback(token) {
+                status.textContent = 'Memeriksa token keamanan...';
+                window.BeHealthyCaptcha.onToken(token);
+              },
+              'expired-callback'() {
+                status.textContent = 'CAPTCHA kedaluwarsa. Silakan coba lagi.';
+              },
+              'error-callback'() {
+                status.textContent = 'CAPTCHA gagal dimuat. Periksa koneksi internet.';
+              }
+            });
+          };
+
+          const script = document.createElement('script');
+          script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=turnstileReady&render=explicit';
+          script.async = true;
+          script.defer = true;
+          script.onerror = () => {
+            status.textContent = 'Widget CAPTCHA gagal dimuat. Periksa koneksi internet.';
+          };
+          document.head.append(script);
+        } catch (error) {
+          status.textContent = error.message || 'Pemeriksaan CAPTCHA tidak tersedia.';
+          window.BeHealthyCaptcha.onError(status.textContent);
+        }
+      }
+
+      window.addEventListener('DOMContentLoaded', loadCaptcha);
+    </script>
+  </head>
+  <body>
+    <p id="status">Memuat pemeriksaan keamanan...</p>
+    <div id="captcha"></div>
+  </body>
+</html>

@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f8f6">
+    <meta name="description" content="Panel administrator BeHealthy untuk mengelola akun dan pembayaran pengguna.">
+    <title>BeHealthy Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <main id="loginView" class="login-shell">
+      <section class="login-card" aria-labelledby="loginTitle">
+        <a class="brand" href="/" aria-label="BeHealthy">
+          <span class="brand-mark" aria-hidden="true">+</span>
+          <span>BeHealthy</span>
+        </a>
+        <div class="login-heading">
+          <p class="eyebrow">PANEL ADMINISTRATOR</p>
+          <h1 id="loginTitle">Selamat datang</h1>
+          <p>Masuk untuk mengelola akun pengguna dan pembayaran BeHealthy.</p>
+        </div>
+        <form id="loginForm" class="form-stack">
+          <label for="loginEmail">Email</label>
+          <input id="loginEmail" name="email" type="email" autocomplete="username" placeholder="admin@email.com" required>
+          <label for="loginPassword">Kata sandi</label>
+          <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required>
+          <div id="loginCaptcha" class="captcha-widget" aria-label="Pemeriksaan CAPTCHA"></div>
+          <p id="captchaStatus" class="captcha-notice" role="status">Memuat pemeriksaan keamanan...</p>
+          <p id="loginError" class="form-error" role="alert" hidden></p>
+          <button id="loginButton" class="button button-primary button-full" type="submit" disabled>Memuat CAPTCHA...</button>
+        </form>
+        <p class="login-footnote">Akses hanya tersedia untuk akun yang telah diberi hak administrator.</p>
+      </section>
+      <p class="login-caption">Mendukung pengelolaan layanan kesehatan yang lebih baik.</p>
+    </main>
+
+    <div id="dashboardView" class="dashboard" hidden>
+      <aside class="sidebar">
+        <a class="brand" href="/" aria-label="BeHealthy">
+          <span class="brand-mark" aria-hidden="true">+</span>
+          <span>BeHealthy</span>
+        </a>
+        <p class="sidebar-label">MENU UTAMA</p>
+        <button type="button" class="nav-item nav-item-active" data-section="accounts" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">▦</span>
+          Manajemen Akun
+        </button>
+        <button type="button" class="nav-item" data-section="payments">
+          <span class="nav-icon" aria-hidden="true">◫</span>
+          Manajemen Pembayaran
+        </button>
+        <button type="button" class="nav-item" data-section="doctors">
+          <span class="nav-icon" aria-hidden="true">♙</span>
+          Data Dokter
+        </button>
+        <button type="button" class="nav-item" data-section="hospitals">
+          <span class="nav-icon" aria-hidden="true">⌂</span>
+          Fasilitas Kesehatan
+        </button>
+        <div class="sidebar-bottom">
+          <span class="sidebar-avatar" aria-hidden="true">A</span>
+          <span class="sidebar-admin">
+            <strong>Administrator</strong>
+            <span id="adminEmail"></span>
+          </span>
+          <button id="logoutButton" class="icon-button logout-button" type="button" aria-label="Keluar" title="Keluar">↗</button>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <section id="accountsSection" class="content-section">
+          <header class="topbar">
+            <div class="breadcrumb">Dashboard <span>/</span> Manajemen Akun</div>
+            <button id="mobileLogoutButton" class="button button-quiet mobile-logout" type="button">Keluar</button>
+          </header>
+          <section class="page-heading">
+            <div>
+              <p class="eyebrow">PENGELOLAAN PENGGUNA</p>
+              <h1>Manajemen Akun</h1>
+              <p class="page-subtitle">Lihat dan kelola akun yang terdaftar di BeHealthy.</p>
+            </div>
+            <button id="refreshButton" class="button button-secondary" type="button">
+              <span aria-hidden="true">↻</span> Muat ulang
+            </button>
+          </section>
+
+          <section class="summary-card" aria-label="Ringkasan akun">
+            <span class="summary-icon" aria-hidden="true">♙</span>
+            <span class="summary-text"><span>Akun pada halaman ini</span><strong id="userCount">0</strong></span>
+            <span class="summary-note">Data profil pengguna</span>
+          </section>
+
+          <section class="table-card" aria-labelledby="tableTitle">
+            <div class="table-heading">
+              <div>
+                <h2 id="tableTitle">Daftar akun</h2>
+                <p>Kelola informasi profil dan akses akun pengguna.</p>
+              </div>
+              <span id="pageLabel" class="page-label">Halaman 1</span>
+            </div>
+            <div id="tableStatus" class="table-status" role="status" hidden></div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">PENGGUNA</th>
+                    <th scope="col">EMAIL</th>
+                    <th scope="col">NO. TELEPON</th>
+                    <th scope="col">TANGGAL DAFTAR</th>
+                    <th scope="col" class="actions-heading">AKSI</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody"></tbody>
+              </table>
+            </div>
+            <div class="table-footer">
+              <span id="rangeLabel">Menampilkan 0 akun</span>
+              <div class="pagination">
+                <button id="previousButton" class="button button-page" type="button" disabled>Sebelumnya</button>
+                <button id="nextButton" class="button button-page" type="button" disabled>Berikutnya</button>
+              </div>
+            </div>
+          </section>
+          <footer class="page-footer">BeHealthy Admin <span>·</span> Manajemen akun pengguna</footer>
+        </section>
+
+        <section id="paymentsSection" class="content-section" hidden>
+          <header class="topbar">
+            <div class="breadcrumb">Dashboard <span>/</span> Manajemen Pembayaran</div>
+            <button id="mobilePaymentsLogoutButton" class="button button-quiet mobile-logout" type="button">Keluar</button>
+          </header>
+          <section class="page-heading">
+            <div>
+              <p class="eyebrow">PEMBAYARAN & JADWAL</p>
+              <h1>Manajemen Pembayaran</h1>
+              <p class="page-subtitle">Lihat status pembayaran, tugaskan dokter, dan konfirmasi jadwal pemeriksaan.</p>
+            </div>
+            <button id="refreshPaymentsButton" class="button button-secondary" type="button">
+              <span aria-hidden="true">↻</span> Muat ulang
+            </button>
+          </section>
+
+          <div class="summary-grid">
+            <article class="summary-card compact-card">
+              <span class="summary-icon" aria-hidden="true">◌</span>
+              <span class="summary-text"><span>Booking masuk</span><strong id="paymentTotal">0</strong></span>
+            </article>
+            <article class="summary-card compact-card">
+              <span class="summary-icon" aria-hidden="true">✓</span>
+              <span class="summary-text"><span>Sudah dikonfirmasi</span><strong id="confirmedTotal">0</strong></span>
+            </article>
+            <article class="summary-card compact-card">
+              <span class="summary-icon" aria-hidden="true">⏳</span>
+              <span class="summary-text"><span>Menunggu penugasan</span><strong id="pendingDoctorTotal">0</strong></span>
+            </article>
+          </div>
+
+          <section class="table-card" aria-labelledby="paymentsTitle">
+            <div class="table-heading">
+              <div>
+                <h2 id="paymentsTitle">Daftar pembayaran</h2>
+                <p>Konfirmasi pembayaran hanya bisa dilakukan setelah dokter ditugaskan.</p>
+              </div>
+            </div>
+            <div id="paymentsStatus" class="table-status" role="status" hidden></div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">PASIEN</th>
+                    <th scope="col">PEMERIKSAAN</th>
+                    <th scope="col">JADWAL</th>
+                    <th scope="col">STATUS</th>
+                    <th scope="col">DOKTER</th>
+                    <th scope="col">AKSI</th>
+                  </tr>
+                </thead>
+                <tbody id="paymentsTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+          <footer class="page-footer">BeHealthy Admin <span>·</span> Manajemen pembayaran dan jadwal</footer>
+        </section>
+
+        <section id="doctorsSection" class="content-section" hidden>
+          <header class="topbar">
+            <div class="breadcrumb">Dashboard <span>/</span> Data Dokter</div>
+            <button id="mobileDoctorsLogoutButton" class="button button-quiet mobile-logout" type="button">Keluar</button>
+          </header>
+          <section class="page-heading">
+            <div>
+              <p class="eyebrow">DATA TENAGA MEDIS</p>
+              <h1>Data Dokter</h1>
+              <p class="page-subtitle">Tambah dan kelola dokter yang dapat ditugaskan ke booking.</p>
+            </div>
+            <button id="refreshDoctorsButton" class="button button-secondary" type="button">Muat ulang</button>
+          </section>
+
+          <section class="table-card management-form-card" aria-labelledby="doctorFormTitle">
+            <div class="table-heading">
+              <div>
+                <h2 id="doctorFormTitle">Tambah dokter</h2>
+                <p>Nama dan bidang wajib diisi; informasi lainnya dapat dilengkapi.</p>
+              </div>
+            </div>
+            <form id="doctorForm" class="management-form">
+              <div class="management-fields">
+                <div>
+                  <label for="doctorName">Nama dokter *</label>
+                  <input id="doctorName" name="name" maxlength="120" placeholder="dr. Nama Dokter, Spesialis" required>
+                </div>
+                <div>
+                  <label for="doctorSpecialty">Bidang / spesialisasi *</label>
+                  <input id="doctorSpecialty" name="specialty" maxlength="120" placeholder="Contoh: Spesialis Penyakit Dalam" required>
+                </div>
+                <div>
+                  <label for="doctorPhone">Nomor telepon</label>
+                  <input id="doctorPhone" name="phone" type="tel" maxlength="30" placeholder="08xx xxxx xxxx">
+                </div>
+                <div>
+                  <label for="doctorEmail">Email</label>
+                  <input id="doctorEmail" name="email" type="email" maxlength="254" placeholder="dokter@email.com">
+                </div>
+                <div>
+                  <label for="doctorLicense">Nomor SIP</label>
+                  <input id="doctorLicense" name="licenseNumber" maxlength="60" placeholder="Nomor Surat Izin Praktik">
+                </div>
+                <div>
+                  <label for="doctorAddress">Alamat praktik</label>
+                  <input id="doctorAddress" name="address" maxlength="300" placeholder="Alamat klinik atau rumah sakit">
+                </div>
+                <div class="management-field-wide">
+                  <label for="doctorNotes">Catatan</label>
+                  <textarea id="doctorNotes" name="notes" maxlength="500" rows="3" placeholder="Informasi tambahan (opsional)"></textarea>
+                </div>
+              </div>
+              <div id="doctorsFormError" class="form-error" role="alert" hidden></div>
+              <div class="management-actions">
+                <button id="cancelDoctorEditButton" class="button button-secondary" type="button" hidden>Batal edit</button>
+                <button id="saveDoctorButton" class="button button-primary" type="submit">Tambah dokter</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="table-card" aria-labelledby="doctorsTitle">
+            <div class="table-heading">
+              <div>
+                <h2 id="doctorsTitle">Daftar dokter</h2>
+                <p>Dokter yang tersimpan tersedia untuk penugasan pembayaran.</p>
+              </div>
+              <span id="doctorsCount" class="page-label">0 dokter</span>
+            </div>
+            <div id="doctorsStatus" class="table-status" role="status" hidden></div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">NAMA</th>
+                    <th scope="col">BIDANG</th>
+                    <th scope="col">TELEPON</th>
+                    <th scope="col">ALAMAT PRAKTIK</th>
+                    <th scope="col" class="actions-heading">AKSI</th>
+                  </tr>
+                </thead>
+                <tbody id="doctorsTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+          <footer class="page-footer">BeHealthy Admin <span>·</span> Data dokter</footer>
+        </section>
+
+        <section id="hospitalsSection" class="content-section" hidden>
+          <header class="topbar">
+            <div class="breadcrumb">Dashboard <span>/</span> Fasilitas Kesehatan</div>
+            <button id="mobileHospitalsLogoutButton" class="button button-quiet mobile-logout" type="button">Keluar</button>
+          </header>
+          <section class="page-heading">
+            <div>
+              <p class="eyebrow">DATA FASILITAS KESEHATAN</p>
+              <h1>Fasilitas Kesehatan</h1>
+              <p class="page-subtitle">Kelola rumah sakit dan Puskesmas. Data dapat diisi manual atau dilengkapi tautan Google Maps.</p>
+            </div>
+            <button id="refreshHospitalsButton" class="button button-secondary" type="button">Muat ulang</button>
+          </section>
+
+          <section class="table-card management-form-card" aria-labelledby="hospitalFormTitle">
+            <div class="table-heading">
+              <div>
+                <h2 id="hospitalFormTitle">Tambah fasilitas kesehatan</h2>
+                <p>Isi data tempat, lalu pilih cara memasukkan referensi lokasinya.</p>
+              </div>
+            </div>
+            <form id="hospitalForm" class="management-form">
+              <div class="source-options" role="group" aria-label="Cara menambahkan lokasi">
+                <button class="source-option source-option-active" type="button" data-hospital-source="manual">Isi manual</button>
+                <button class="source-option" type="button" data-hospital-source="google-maps">Gunakan Google Maps</button>
+              </div>
+              <p id="mapsHelp" class="maps-help" hidden>
+                Buka Google Maps untuk mencari tempat, lalu salin tautan berbagi tempat ke kolom tautan. Nama, alamat, dan nomor telepon tetap perlu diperiksa dan diisi pada formulir. Opsi ini tidak memerlukan API key Google.
+              </p>
+              <div class="management-fields">
+                <div class="management-field-wide">
+                  <label for="hospitalType">Jenis fasilitas *</label>
+                  <select id="hospitalType" name="facilityType" required>
+                    <option value="hospital">Rumah sakit</option>
+                    <option value="puskesmas">Puskesmas</option>
+                  </select>
+                </div>
+                <div class="management-field-wide">
+                  <label for="hospitalName">Nama fasilitas *</label>
+                  <input id="hospitalName" name="name" maxlength="160" placeholder="Nama rumah sakit atau Puskesmas" required>
+                </div>
+                <div class="management-field-wide">
+                  <label id="hospitalAddressLabel" for="hospitalAddress">Alamat lengkap *</label>
+                  <textarea id="hospitalAddress" name="address" maxlength="500" rows="3" placeholder="Jalan, kota, dan kode pos" required></textarea>
+                </div>
+                <div>
+                  <label for="hospitalPhone">Nomor telepon *</label>
+                  <input id="hospitalPhone" name="phone" type="tel" maxlength="30" placeholder="Nomor telepon fasilitas" required>
+                </div>
+                <div id="hospitalMapsField" hidden>
+                  <label for="hospitalMapsUrl">Tautan lokasi Google Maps *</label>
+                  <input id="hospitalMapsUrl" name="mapsUrl" type="url" placeholder="https://maps.app.goo.gl/...">
+                </div>
+              </div>
+              <div id="mapsActions" class="maps-actions" hidden>
+                <button id="openGoogleMapsButton" class="button button-secondary" type="button">Cari tempat di Google Maps ↗</button>
+              </div>
+              <div id="hospitalsFormError" class="form-error" role="alert" hidden></div>
+              <div class="management-actions">
+                <button id="cancelHospitalEditButton" class="button button-secondary" type="button" hidden>Batal edit</button>
+                <button id="saveHospitalButton" class="button button-primary" type="submit">Tambah fasilitas</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="table-card" aria-labelledby="hospitalsTitle">
+            <div class="table-heading">
+              <div>
+                <h2 id="hospitalsTitle">Daftar fasilitas kesehatan</h2>
+                <p>Lokasi Google Maps tersedia sebagai tautan yang dapat dibuka.</p>
+              </div>
+              <span id="hospitalsCount" class="page-label">0 fasilitas</span>
+            </div>
+            <div id="hospitalsStatus" class="table-status" role="status" hidden></div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">NAMA</th>
+                    <th scope="col">JENIS</th>
+                    <th scope="col">ALAMAT</th>
+                    <th scope="col">TELEPON</th>
+                    <th scope="col">PETA</th>
+                    <th scope="col" class="actions-heading">AKSI</th>
+                  </tr>
+                </thead>
+                <tbody id="hospitalsTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+          <footer class="page-footer">BeHealthy Admin <span>·</span> Fasilitas kesehatan</footer>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="editDialog" class="edit-dialog" aria-labelledby="editTitle">
+      <form id="editForm" class="edit-form">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">DETAIL PENGGUNA</p>
+            <h2 id="editTitle">Edit akun</h2>
+          </div>
+          <button id="closeDialogButton" class="icon-button close-button" type="button" aria-label="Tutup">×</button>
+        </div>
+        <p id="editUid" class="uid-label"></p>
+        <label for="editName">Nama lengkap</label>
+        <input id="editName" name="namaLengkap" maxlength="100" required>
+        <label for="editEmail">Email</label>
+        <input id="editEmail" name="email" type="email" maxlength="254" required>
+        <label for="editPhone">Nomor telepon</label>
+        <input id="editPhone" name="noTelepon" maxlength="30">
+        <div class="form-row">
+          <div>
+            <label for="editBirthDate">Tanggal lahir</label>
+            <input id="editBirthDate" name="tanggalLahir" placeholder="dd/MM/yyyy">
+          </div>
+          <div>
+            <label for="editGender">Jenis kelamin</label>
+            <select id="editGender" name="jenisKelamin">
+              <option value="">Belum diisi</option>
+              <option value="Laki-laki">Laki-laki</option>
+              <option value="Perempuan">Perempuan</option>
+            </select>
+          </div>
+        </div>
+        <p id="editError" class="form-error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button id="cancelEditButton" class="button button-secondary" type="button">Batal</button>
+          <button id="saveEditButton" class="button button-primary" type="submit">Simpan perubahan</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
